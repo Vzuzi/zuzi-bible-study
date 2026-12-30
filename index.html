@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Family Bible Study 2027</title>
+<style>
+  :root {
+    --navy: #1a365d;
+    --gold: #b8860b;
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --text: #2d3748;
+    --muted: #718096;
+    --border: #e2e8f0;
+    --done: #38a169;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 1.25rem 1rem 1rem;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 0.25rem; }
+  .time-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-top: 0.5rem;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 1rem; }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .date-nav button {
+    background: var(--navy);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  .date-nav button:disabled { opacity: 0.4; cursor: default; }
+  .current-date { text-align: center; font-weight: 600; }
+  .current-date .day { font-size: 1.1rem; }
+  .current-date .full { font-size: 0.8rem; color: var(--muted); }
+  .calendar-toggle {
+    display: block;
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+  }
+  #calendar {
+    display: none;
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  #calendar.open { display: block; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-weight: 600; }
+  .cal-header button { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--navy); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.85rem; }
+  .cal-day-name { font-weight: 600; color: var(--muted); padding: 0.3rem 0; }
+  .cal-day {
+    padding: 0.55rem 0;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+  }
+  .cal-day:hover { background: #edf2f7; }
+  .cal-day.other { color: #cbd5e0; }
+  .cal-day.today { background: var(--gold); color: white; font-weight: 700; }
+  .cal-day.done::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    background: var(--done);
+    border-radius: 50%;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .reading { font-size: 1.25rem; font-weight: 700; color: var(--navy); margin: 0.75rem 0; }
+  .key-verse {
+    background: #f7f3e9;
+    border-left: 4px solid var(--gold);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  .questions { margin: 1rem 0; }
+  .questions h3 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--navy); }
+  .questions li { margin-left: 1.25rem; margin-bottom: 0.4rem; font-size: 0.95rem; }
+  .version-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.25rem 0 0.5rem; }
+  .version-btn {
+    display: block;
+    text-align: center;
+    padding: 0.9rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: white;
+    font-size: 0.95rem;
+  }
+  .btn-niv { background: #2b6cb0; }
+  .btn-gnb { background: #2f855a; }
+  .complete-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .complete-row input { width: 20px; height: 20px; }
+  .month-theme { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .welcome {
+    background: linear-gradient(135deg, #f7f3e9, #fff);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    color: var(--navy);
+    border-left: 4px solid var(--gold);
+  }
+  .welcome strong { color: var(--gold); }
+  .footer-note { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 1.5rem; padding: 0 1rem; }
+  .today-label {
+    background: var(--gold);
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Family Bible Study 2027</h1>
+  <p>Zuzi Family</p>
+  <div class="time-badge">9:00 PM Namibia Time</div>
+</header>
+
+<main>
+  <div class="date-nav">
+    <button id="prevBtn">‹</button>
+    <div class="current-date">
+      <div class="day" id="dayDisplay"></div>
+      <div class="full" id="fullDate"></div>
+    </div>
+    <button id="nextBtn">›</button>
+  </div>
+
+  <button class="calendar-toggle" id="calToggle">📅 Show Calendar</button>
+  <div id="calendar"></div>
+
+  <div class="card">
+    <div class="welcome" id="welcomeMsg"></div>
+    <div class="month-theme" id="monthTheme"></div>
+    <div class="reading" id="reading"></div>
+    <div class="key-verse" id="keyVerse"></div>
+    <div class="questions">
+      <h3>Discuss Together</h3>
+      <ul id="questionsList"></ul>
+    </div>
+    <div class="version-buttons">
+      <a id="nivLink" class="version-btn btn-niv" target="_blank" rel="noopener">Read NIV</a>
+      <a id="gnbLink" class="version-btn btn-gnb" target="_blank" rel="noopener">Read Good News Bible</a>
+    </div>
+    <div class="complete-row">
+      <input type="checkbox" id="completeCheck">
+      <label for="completeCheck">We completed this study</label>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Readings open in Bible Gateway in NIV and Good News Translation (Good News Bible).<br>
+    Catholic Edition features available where supported.<br><br>
+    “Your word is a lamp for my feet and a light on my path.” — Psalm 119:105
+  </p>
+</main>
+
+<script>
+const standardQuestions = [
+  "What does this passage show us about God?",
+  "What does this show us about people (including us)?",
+  "How should we respond or live differently because of this?"
+];
+
+// Full year plan — specific daily readings
+const monthlyPlans = {
+  1: { // January — already detailed in code below via special handling or expanded
+    theme: "Meet Jesus – Gospel of Mark & Beginnings",
+    readings: [] // filled specially
+  },
+  2: { theme: "God’s Promise to a Family", readings: [] },
+  3: {
+    theme: "Deliverance – Exodus",
+    readings: [
+      "Exodus 1:1-22", "Exodus 2:1-25", "Exodus 3:1-22", "Exodus 4:1-31",
+      "Exodus 5:1-23", "Exodus 6:1-30", "Exodus 7:1-25", "Exodus 8:1-32",
+      "Exodus 9:1-35", "Exodus 10:1-29", "Exodus 11:1-10", "Exodus 12:1-30",
+      "Exodus 12:31-51", "Exodus 13:1-22", "Exodus 14:1-31", "Exodus 15:1-27",
+      "Exodus 16:1-36", "Exodus 17:1-16", "Exodus 18:1-27", "Exodus 19:1-25",
+      "Exodus 20:1-26", "Exodus 24:1-18", "Exodus 32:1-35", "Exodus 33:1-23",
+      "Exodus 34:1-35", "Exodus 40:1-38", "Psalm 78:1-16", "Psalm 78:17-39",
+      "Psalm 105:1-22", "Psalm 105:23-45", "Psalm 106:1-23"
+    ]
+  },
+  4: {
+    theme: "Easter & the Early Church – Passion & Acts",
+    readings: [
+      "Matthew 21:1-17", "Matthew 26:1-35", "Matthew 26:36-75", "Matthew 27:1-31",
+      "Matthew 27:32-66", "Matthew 28:1-20", "John 18:1-27", "John 18:28-40",
+      "John 19:1-30", "John 19:31-42", "John 20:1-18", "John 20:19-31",
+      "John 21:1-25", "Acts 1:1-26", "Acts 2:1-21", "Acts 2:22-47",
+      "Acts 3:1-26", "Acts 4:1-31", "Acts 4:32-5:16", "Acts 5:17-42",
+      "Acts 6:1-15", "Acts 7:1-22", "Acts 7:23-53", "Acts 7:54-8:8",
+      "Acts 8:9-40", "Acts 9:1-31", "Acts 9:32-43", "Acts 10:1-23",
+      "Acts 10:24-48", "Acts 11:1-30"
+    ]
+  },
+  5: {
+    theme: "Worship & Wisdom – Psalms & Proverbs",
+    readings: Array.from({length: 31}, (_, i) => `Psalm ${i + 1}`)
+  },
+  6: {
+    theme: "The Gospel of John",
+    readings: Array.from({length: 21}, (_, i) => `John ${i + 1}`).concat(
+      Array.from({length: 9}, (_, i) => `John ${13 + i}`) // repeats some if needed, but John has 21
+    ).slice(0, 30)
+  },
+  7: {
+    theme: "Life in Christ – Romans & Epistles",
+    readings: [
+      "Romans 1", "Romans 2", "Romans 3", "Romans 4", "Romans 5",
+      "Romans 6", "Romans 7", "Romans 8", "Romans 12", "Romans 13",
+      "Romans 14", "Romans 15", "Ephesians 1", "Ephesians 2", "Ephesians 3",
+      "Ephesians 4", "Ephesians 5", "Ephesians 6", "Philippians 1", "Philippians 2",
+      "Philippians 3", "Philippians 4", "Colossians 1", "Colossians 2",
+      "Colossians 3", "Colossians 4", "James 1", "James 2", "James 3", "James 4", "James 5"
+    ]
+  },
+  8: {
+    theme: "Stories of Faith – Joshua to Kings",
+    readings: [
+      "Joshua 1", "Joshua 2", "Joshua 3", "Joshua 6", "Joshua 24",
+      "Judges 2", "Judges 4", "Judges 6", "Judges 7", "Judges 13",
+      "Judges 16", "Ruth 1", "Ruth 2", "Ruth 3", "Ruth 4",
+      "1 Samuel 1", "1 Samuel 3", "1 Samuel 16", "1 Samuel 17", "1 Samuel 18",
+      "2 Samuel 7", "2 Samuel 11", "2 Samuel 12", "1 Kings 3", "1 Kings 8",
+      "1 Kings 18", "1 Kings 19", "2 Kings 2", "2 Kings 5", "2 Kings 22", "2 Kings 23"
+    ]
+  },
+  9: {
+    theme: "The Prophets Speak",
+    readings: [
+      "Isaiah 6", "Isaiah 9:1-7", "Isaiah 11", "Isaiah 40", "Isaiah 41",
+      "Isaiah 42", "Isaiah 43", "Isaiah 53", "Isaiah 55", "Isaiah 61",
+      "Jeremiah 1", "Jeremiah 29:1-14", "Jeremiah 31:31-34", "Ezekiel 37:1-14",
+      "Daniel 1", "Daniel 2", "Daniel 3", "Daniel 6", "Hosea 11", "Joel 2:12-32",
+      "Amos 5:14-24", "Micah 5:1-5", "Micah 6:6-8", "Habakkuk 3", "Zephaniah 3:14-20",
+      "Haggai 1", "Zechariah 9:9-17", "Malachi 3", "Malachi 4", "Isaiah 65:17-25"
+    ]
+  },
+  10: {
+    theme: "Faith That Works – Letters",
+    readings: [
+      "James 1", "James 2", "James 3", "James 4", "James 5",
+      "1 Peter 1", "1 Peter 2", "1 Peter 3", "1 Peter 4", "1 Peter 5",
+      "2 Peter 1", "2 Peter 2", "2 Peter 3", "1 John 1", "1 John 2",
+      "1 John 3", "1 John 4", "1 John 5", "2 John", "3 John",
+      "Jude", "Hebrews 1", "Hebrews 2", "Hebrews 4:14-16", "Hebrews 11",
+      "Hebrews 12:1-13", "Hebrews 13", "1 Thessalonians 4", "1 Thessalonians 5", "2 Thessalonians 3", "Titus 2"
+    ]
+  },
+  11: {
+    theme: "Exile & Hope",
+    readings: [
+      "Daniel 1", "Daniel 2", "Daniel 3", "Daniel 4", "Daniel 5",
+      "Daniel 6", "Daniel 7", "Daniel 9", "Daniel 12", "Ezra 1",
+      "Ezra 3", "Ezra 6", "Ezra 7", "Nehemiah 1", "Nehemiah 2",
+      "Nehemiah 4", "Nehemiah 6", "Nehemiah 8", "Nehemiah 9", "Esther 1",
+      "Esther 2", "Esther 3", "Esther 4", "Esther 5", "Esther 6",
+      "Esther 7", "Esther 8", "Esther 9", "Psalm 137", "Isaiah 40:1-11"
+    ]
+  },
+  12: {
+    theme: "Advent & Hope of Glory",
+    readings: [
+      "Luke 1:1-25", "Luke 1:26-38", "Luke 1:39-56", "Luke 1:57-80",
+      "Luke 2:1-20", "Luke 2:21-40", "Matthew 1:18-25", "Matthew 2:1-12",
+      "Isaiah 7:14", "Isaiah 9:6-7", "Micah 5:2", "John 1:1-18",
+      "Revelation 1", "Revelation 5", "Revelation 7", "Revelation 12",
+      "Revelation 19:1-10", "Revelation 21:1-8", "Revelation 21:9-27", "Revelation 22:1-21",
+      "Psalm 72", "Isaiah 60", "Zechariah 14", "2 Peter 3", "Matthew 25:31-46",
+      "1 Corinthians 15:1-28", "1 Corinthians 15:35-58", "Romans 8:18-39", "Philippians 3:20-21", "1 Thessalonians 4:13-18", "Revelation 22:12-21"
+    ]
+  }
+};
+
+// Special detailed entries for Jan & Feb (kept from previous)
+const special = {
+  "2027-01-01": { reading: "Mark 1:1-20", key: "Mark 1:15 — The time has come. The kingdom of God has come near.", questions: ["What does it mean that the kingdom of God has come near?", "How did the first disciples respond when Jesus called them?"] },
+  "2027-01-02": { reading: "Mark 1:21-45", key: "Mark 1:41 — Jesus was moved with compassion.", questions: ["What does Jesus’ compassion show us about God’s heart?"] },
+  "2027-01-03": { reading: "Mark 2:1-17", key: "Mark 2:17 — I have not come to call the righteous, but sinners.", questions: ["Why did Jesus eat with tax collectors and sinners?"] },
+  "2027-01-04": { reading: "Mark 2:18-3:6", key: "Mark 2:27 — The Sabbath was made for man.", questions: ["How can our family practice true rest?"] },
+  "2027-01-05": { reading: "Mark 3:7-35", key: "Mark 3:35 — Whoever does God’s will is my brother and sister and mother.", questions: ["What does it mean to be part of Jesus’ family?"] },
+  "2027-01-06": { reading: "Mark 4:1-20", key: "Mark 4:20 — The good soil produces a crop.", questions: ["Which soil best describes our hearts right now?"] },
+  "2027-01-07": { reading: "Mark 4:21-41", key: "Mark 4:39 — Quiet! Be still!", questions: ["How does Jesus’ power over the storm encourage us?"] },
+  "2027-01-08": { reading: "Mark 5:1-20", key: "Mark 5:19 — Go and tell how much the Lord has done for you.", questions: ["What has the Lord done for our family that we can share?"] },
+  "2027-01-09": { reading: "Mark 5:21-43", key: "Mark 5:36 — Don’t be afraid; just believe.", questions: ["When is it hardest to believe?"] },
+  "2027-01-10": { reading: "Mark 6:1-29", key: "Mark 6:6 — Jesus was amazed at their lack of faith.", questions: ["Why is familiarity sometimes a barrier to faith?"] },
+  "2027-01-11": { reading: "Mark 6:30-56", key: "Mark 6:34 — Jesus had compassion on them.", questions: ["How can our family show compassion this week?"] },
+  "2027-01-12": { reading: "Mark 7:1-23", key: "Mark 7:21-23 — What comes out of a person is what defiles them.", questions: ["What does Jesus say is the real problem with the human heart?"] },
+  "2027-01-13": { reading: "Mark 7:24-37", key: "Mark 7:37 — He has done everything well.", questions: ["How does this encourage us to bring our needs to Jesus?"] },
+  "2027-01-14": { reading: "Mark 8:1-21", key: "Mark 8:12 — Jesus sighed deeply.", questions: ["What helps us remember what God has already done?"] },
+  "2027-01-15": { reading: "Mark 8:22-9:1", key: "Mark 8:34 — Take up your cross and follow me.", questions: ["What does it cost to follow Jesus?"] },
+  "2027-01-16": { reading: "Mark 9:2-29", key: "Mark 9:24 — I do believe; help me overcome my unbelief!", questions: ["How can we be honest with God about our doubts?"] },
+  "2027-01-17": { reading: "Mark 9:30-50", key: "Mark 9:35 — The servant of all.", questions: ["How can we serve one another at home?"] },
+  "2027-01-18": { reading: "Mark 10:1-31", key: "Mark 10:14 — Let the little children come to me.", questions: ["What does Jesus’ welcome of children show about His heart?"] },
+  "2027-01-19": { reading: "Mark 10:32-52", key: "Mark 10:45 — He came to serve and to give his life as a ransom.", questions: ["What does this tell us about why Jesus came?"] },
+  "2027-01-20": { reading: "Mark 11:1-25", key: "Mark 11:24 — Believe that you have received it.", questions: ["What is one thing our family wants to pray for together?"] },
+  "2027-01-21": { reading: "Mark 11:27-12:17", key: "Mark 12:17 — Give to God what is God’s.", questions: ["What belongs to God in our lives?"] },
+  "2027-01-22": { reading: "Mark 12:18-44", key: "Mark 12:30-31 — Love God and love your neighbor.", questions: ["Which of these is harder for us right now?"] },
+  "2027-01-23": { reading: "Mark 13:1-37", key: "Mark 13:31 — My words will never pass away.", questions: ["Why is it important that Jesus’ words will never pass away?"] },
+  "2027-01-24": { reading: "Mark 14:1-31", key: "Mark 14:24 — My blood of the covenant.", questions: ["What was Jesus doing at the Last Supper?"] },
+  "2027-01-25": { reading: "Mark 14:32-72", key: "Mark 14:36 — Not what I will, but what you will.", questions: ["How can we pray “not my will, but yours”?"] },
+  "2027-01-26": { reading: "Mark 15:1-32", key: "Mark 15:34 — Why have you forsaken me?", questions: ["How does the cross show both God’s justice and His love?"] },
+  "2027-01-27": { reading: "Mark 15:33-47", key: "Mark 15:39 — Surely this man was the Son of God!", questions: ["What convinces us that Jesus is the Son of God?"] },
+  "2027-01-28": { reading: "Mark 16:1-20", key: "Mark 16:6 — He has risen!", questions: ["Why is the resurrection the most important event?"] },
+  "2027-01-29": { reading: "Genesis 1:1-31", key: "Genesis 1:1 — In the beginning God created the heavens and the earth.", questions: ["What does creation tell us about who God is?"] },
+  "2027-01-30": { reading: "Genesis 2:1-25", key: "Genesis 2:18 — It is not good for the man to be alone.", questions: ["Why did God create marriage and family?"] },
+  "2027-01-31": { reading: "Genesis 3:1-24", key: "Genesis 3:15 — The first promise of a Savior.", questions: ["How does this passage point us to Jesus?"] },
+
+  "2027-02-01": { reading: "Genesis 12:1-9", key: "Genesis 12:2-3 — All peoples on earth will be blessed through you.", questions: ["What promise did God make to Abraham?"] },
+  "2027-02-02": { reading: "Genesis 15:1-21", key: "Genesis 15:6 — Abram believed the Lord.", questions: ["What does it mean that his faith was credited as righteousness?"] },
+  "2027-02-03": { reading: "Genesis 18:1-15", key: "Genesis 18:14 — Is anything too hard for the Lord?", questions: ["What are we trusting Him for right now?"] },
+  "2027-02-04": { reading: "Genesis 22:1-19", key: "Genesis 22:14 — The Lord Will Provide.", questions: ["What does this story teach us about faith?"] },
+  "2027-02-05": { reading: "Genesis 24:1-67", key: "Genesis 24:27 — The Lord has not abandoned his kindness.", questions: ["How does God guide our family?"] },
+  "2027-02-06": { reading: "Genesis 25:19-34", key: "Genesis 25:23 — The older will serve the younger.", questions: ["What does this show about God’s choice?"] },
+  "2027-02-07": { reading: "Genesis 28:10-22", key: "Genesis 28:15 — I am with you wherever you go.", questions: ["How does this promise encourage us?"] },
+  "2027-02-08": { reading: "Genesis 32:22-32", key: "Genesis 32:28 — Your name will be Israel.", questions: ["What does wrestling with God look like?"] },
+  "2027-02-09": { reading: "Genesis 37:1-36", key: "Genesis 37:4 — They hated him.", questions: ["Where do we need to guard against jealousy?"] },
+  "2027-02-10": { reading: "Genesis 39:1-23", key: "Genesis 39:9 — How could I sin against God?", questions: ["What helps us resist temptation?"] },
+  "2027-02-11": { reading: "Genesis 41:1-57", key: "Genesis 41:16 — God will give the answer.", questions: ["How can we use our gifts for God?"] },
+  "2027-02-12": { reading: "Genesis 45:1-15", key: "Genesis 45:5 — God sent me ahead of you.", questions: ["How can we see God’s hand in hard times?"] },
+  "2027-02-13": { reading: "Genesis 50:15-21", key: "Genesis 50:20 — God intended it for good.", questions: ["How does this change our view of suffering?"] },
+  "2027-02-14": { reading: "Psalm 23", key: "Psalm 23:1 — The Lord is my shepherd.", questions: ["How is the Lord our Shepherd?"] },
+  "2027-02-15": { reading: "Psalm 27", key: "Psalm 27:1 — The Lord is my light and my salvation.", questions: ["What does this mean for our fears?"] },
+  "2027-02-16": { reading: "Psalm 46", key: "Psalm 46:1 — God is our refuge and strength.", questions: ["What fear can we bring to Him?"] },
+  "2027-02-17": { reading: "Psalm 51", key: "Psalm 51:10 — Create in me a pure heart.", questions: ["How do we ask God for a clean heart?"] },
+  "2027-02-18": { reading: "Psalm 91", key: "Psalm 91:1 — Shelter of the Most High.", questions: ["What does it mean to dwell in His shelter?"] },
+  "2027-02-19": { reading: "Psalm 103", key: "Psalm 103:8 — Compassionate and gracious.", questions: ["How does this describe God’s character?"] },
+  "2027-02-20": { reading: "Psalm 119:1-16", key: "Psalm 119:11 — Hidden your word in my heart.", questions: ["How can we hide God’s Word in our hearts?"] },
+  "2027-02-21": { reading: "Psalm 121", key: "Psalm 121:2 — My help comes from the Lord.", questions: ["Where does our help come from?"] },
+  "2027-02-22": { reading: "Psalm 139:1-18", key: "Psalm 139:14 — Fearfully and wonderfully made.", questions: ["What does this mean for us?"] },
+  "2027-02-23": { reading: "Proverbs 3:1-12", key: "Proverbs 3:5-6 — Trust in the Lord with all your heart.", questions: ["How do we trust Him as a family?"] },
+  "2027-02-24": { reading: "Proverbs 4:1-27", key: "Proverbs 4:23 — Guard your heart.", questions: ["Why is the heart so important?"] },
+  "2027-02-25": { reading: "Proverbs 15:1-18", key: "Proverbs 15:1 — A gentle answer turns away wrath.", questions: ["How can gentle words change our home?"] },
+  "2027-02-26": { reading: "Proverbs 22:1-16", key: "Proverbs 22:6 — Start children off on the way.", questions: ["How can we train in the way we should go?"] },
+  "2027-02-27": { reading: "Exodus 3:1-15", key: "Exodus 3:14 — I AM WHO I AM.", questions: ["What does God’s name tell us about Him?"] },
+  "2027-02-28": { reading: "Exodus 12:1-30", key: "Exodus 12:13 — When I see the blood, I will pass over you.", questions: ["How does the Passover point to Jesus?"] }
+};
+
+function getEntry(date) {
+  const key = date.toISOString().slice(0, 10);
+  if (special[key]) {
+    return {
+      theme: date.getMonth() === 0 ? "Meet Jesus – Gospel of Mark" : "God’s Promise to a Family",
+      ...special[key]
+    };
+  }
+  const month = date.getMonth() + 1;
+  const day = date.getDate() - 1;
+  const plan = monthlyPlans[month];
+  if (!plan || !plan.readings[day]) {
+    return { theme: "Family Bible Study", reading: "Psalm 119:105", key: "Your word is a lamp for my feet.", questions: standardQuestions };
+  }
+  return {
+    theme: plan.theme,
+    reading: plan.readings[day],
+    key: "Highlight one verse that stands out as you read.",
+    questions: standardQuestions
+  };
+}
+
+let currentDate = new Date("2027-01-01T12:00:00");
+let calMonth = 0; // 0 = January
+
+function formatKey(d) { return d.toISOString().slice(0, 10); }
+
+function updateUI() {
+  const entry = getEntry(currentDate);
+  const key = formatKey(currentDate);
+  const isToday = key === new Date().toISOString().slice(0, 10);
+
+  // Daily welcome messages for the Zuzi family
+  const welcomes = [
+    "Welcome, <strong>Zuzi Family</strong>. Let’s open God’s Word together this evening.",
+    "Good evening, <strong>Zuzi Family</strong>. May the Lord speak to us as we read.",
+    "Hello, <strong>Zuzi Family</strong>. We’re glad you’re gathering around the Bible tonight.",
+    "Welcome back, <strong>Zuzi Family</strong>. Another day to meet with God together.",
+    "Good evening, <strong>Zuzi Family</strong>. Let’s listen to what God has for us today.",
+    "Hello, <strong>Zuzi Family</strong>. May this time strengthen our home in faith.",
+    "Welcome, <strong>Zuzi Family</strong>. The Lord is with us as we study His Word."
+  ];
+  const dayOfYear = Math.floor((currentDate - new Date(currentDate.getFullYear(), 0, 0)) / 86400000);
+  const welcomeText = welcomes[dayOfYear % welcomes.length];
+  document.getElementById("welcomeMsg").innerHTML = welcomeText;
+
+  document.getElementById("dayDisplay").innerHTML = currentDate.toLocaleDateString("en-US", { month: "long", day: "numeric" }) + (isToday ? ' <span class="today-label">Today</span>' : "");
+  document.getElementById("fullDate").textContent = currentDate.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("monthTheme").textContent = entry.theme;
+  document.getElementById("reading").textContent = entry.reading;
+  document.getElementById("keyVerse").textContent = entry.key;
+
+  const qList = document.getElementById("questionsList");
+  qList.innerHTML = "";
+  (entry.questions || standardQuestions).forEach(q => {
+    const li = document.createElement("li");
+    li.textContent = q;
+    qList.appendChild(li);
+  });
+
+  const search = encodeURIComponent(entry.reading.split(" (")[0].split(":")[0] + (entry.reading.includes(":") ? entry.reading : ""));
+  document.getElementById("nivLink").href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(entry.reading)}&version=NIV`;
+  document.getElementById("gnbLink").href = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(entry.reading)}&version=GNT`;
+
+  document.getElementById("completeCheck").checked = localStorage.getItem("bible-" + key) === "1";
+
+  const start = new Date("2027-01-01T12:00:00");
+  const end = new Date("2027-12-31T12:00:00");
+  document.getElementById("prevBtn").disabled = currentDate <= start;
+  document.getElementById("nextBtn").disabled = currentDate >= end;
+
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const cal = document.getElementById("calendar");
+  const year = 2027;
+  const first = new Date(year, calMonth, 1);
+  const last = new Date(year, calMonth + 1, 0);
+  const startDay = first.getDay();
+
+  let html = `<div class="cal-header">
+    <button id="calPrev">‹</button>
+    <span>${first.toLocaleString("en-US", { month: "long" })} 2027</span>
+    <button id="calNext">›</button>
+  </div>
+  <div class="cal-grid">
+    ${["S","M","T","W","T","F","S"].map(d => `<div class="cal-day-name">${d}</div>`).join("")}`;
+
+  for (let i = 0; i < startDay; i++) html += `<div class="cal-day other"></div>`;
+
+  for (let d = 1; d <= last.getDate(); d++) {
+    const dt = new Date(year, calMonth, d);
+    const key = formatKey(dt);
+    const done = localStorage.getItem("bible-" + key) === "1";
+    const isToday = key === formatKey(new Date());
+    const classes = ["cal-day"];
+    if (done) classes.push("done");
+    if (isToday) classes.push("today");
+    html += `<div class="${classes.join(" ")}" data-date="${key}">${d}</div>`;
+  }
+  html += "</div>";
+  cal.innerHTML = html;
+
+  cal.querySelectorAll(".cal-day[data-date]").forEach(el => {
+    el.addEventListener("click", () => {
+      currentDate = new Date(el.dataset.date + "T12:00:00");
+      updateUI();
+      document.getElementById("calendar").classList.remove("open");
+      document.getElementById("calToggle").textContent = "📅 Show Calendar";
+    });
+  });
+  document.getElementById("calPrev").onclick = () => { if (calMonth > 0) { calMonth--; renderCalendar(); } };
+  document.getElementById("calNext").onclick = () => { if (calMonth < 11) { calMonth++; renderCalendar(); } };
+}
+
+document.getElementById("prevBtn").onclick = () => { currentDate.setDate(currentDate.getDate() - 1); updateUI(); };
+document.getElementById("nextBtn").onclick = () => { currentDate.setDate(currentDate.getDate() + 1); updateUI(); };
+document.getElementById("completeCheck").onchange = e => {
+  localStorage.setItem("bible-" + formatKey(currentDate), e.target.checked ? "1" : "0");
+  renderCalendar();
+};
+document.getElementById("calToggle").onclick = () => {
+  const cal = document.getElementById("calendar");
+  cal.classList.toggle("open");
+  document.getElementById("calToggle").textContent = cal.classList.contains("open") ? "📅 Hide Calendar" : "📅 Show Calendar";
+  if (cal.classList.contains("open")) {
+    calMonth = currentDate.getMonth();
+    renderCalendar();
+  }
+};
+
+// Start on today if in 2027
+const now = new Date();
+if (now.getFullYear() === 2027) {
+  currentDate = new Date(now);
+  currentDate.setHours(12,0,0,0);
+}
+updateUI();
+</script>
+</body>
+</html>
