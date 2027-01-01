@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zuzi Bible">
+<meta name="theme-color" content="#1a365d">
 <title>Family Bible Study 2027</title>
 <style>
   :root {
@@ -168,6 +172,38 @@
     border-left: 4px solid var(--gold);
   }
   .welcome strong { color: var(--gold); }
+  .step {
+    display: flex;
+    gap: 0.85rem;
+    margin: 1.25rem 0;
+    align-items: flex-start;
+  }
+  .step-number {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: var(--navy);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .step-content h3 {
+    font-size: 1rem;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+  }
+  .step-content p {
+    font-size: 0.92rem;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .step-content .reading {
+    margin: 0.4rem 0 0.6rem;
+  }
   .footer-note { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 1.5rem; padding: 0 1rem; }
   .today-label {
     background: var(--gold);
@@ -203,16 +239,48 @@
   <div class="card">
     <div class="welcome" id="welcomeMsg"></div>
     <div class="month-theme" id="monthTheme"></div>
-    <div class="reading" id="reading"></div>
-    <div class="key-verse" id="keyVerse"></div>
-    <div class="questions">
-      <h3>Discuss Together</h3>
-      <ul id="questionsList"></ul>
+
+    <!-- Step 1: Opening Prayer -->
+    <div class="step">
+      <div class="step-number">1</div>
+      <div class="step-content">
+        <h3>Opening Prayer</h3>
+        <p>Begin by praying together. Thank God for the day and invite Him to speak as we read His Word.</p>
+      </div>
     </div>
-    <div class="version-buttons">
-      <a id="nivLink" class="version-btn btn-niv" target="_blank" rel="noopener">Read NIV</a>
-      <a id="gnbLink" class="version-btn btn-gnb" target="_blank" rel="noopener">Read Good News Bible</a>
+
+    <!-- Step 2: Reading -->
+    <div class="step">
+      <div class="step-number">2</div>
+      <div class="step-content">
+        <h3>Reading</h3>
+        <div class="reading" id="reading"></div>
+        <div class="key-verse" id="keyVerse"></div>
+        <div class="version-buttons">
+          <a id="nivLink" class="version-btn btn-niv" target="_blank" rel="noopener">Read NIV</a>
+          <a id="gnbLink" class="version-btn btn-gnb" target="_blank" rel="noopener">Read Good News Bible</a>
+        </div>
+      </div>
     </div>
+
+    <!-- Step 3: Questions -->
+    <div class="step">
+      <div class="step-number">3</div>
+      <div class="step-content">
+        <h3>Discuss Together</h3>
+        <ul id="questionsList"></ul>
+      </div>
+    </div>
+
+    <!-- Step 4: Closing Prayer -->
+    <div class="step">
+      <div class="step-number">4</div>
+      <div class="step-content">
+        <h3>Closing Prayer</h3>
+        <p>End by praying together. Share one thing you’re thankful for or one way you want to live this out, then close in prayer.</p>
+      </div>
+    </div>
+
     <div class="complete-row">
       <input type="checkbox" id="completeCheck">
       <label for="completeCheck">We completed this study</label>
